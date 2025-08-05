@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="fragments :: head('Your Cart')"></head>
+<body>
+
+<div th:replace="fragments :: menu"></div>
+
+<div class="container mt-4">
+    <h1 class="text-center text-primary mb-4">Your Shopping Cart 🛒</h1>
+
+    <div class="container mt-3" th:if="${message != null and !#strings.isEmpty(message)}">
+        <div class="bg-success bg-opacity-10 border-start border-4 border-success p-3 px-4 rounded d-flex align-items-center gap-2">
+            <i class="bi bi-check-circle-fill text-success fs-5"></i>
+            <span class="text-success fw-semibold" th:text="${message}"></span>
+        </div>
+    </div>
+
+    <div th:if="${cart == null}" class="d-flex justify-content-center mt-4">
+        <div class="text-danger text-center fw-semibold">
+            No active cart found. Please log in or add items first.
+        </div>
+    </div>
+
+    <div th:if="${cart != null}">
+        <div th:if="${#lists.isEmpty(cart.cartItems)}" class="d-flex justify-content-center mt-4">
+            <div class="text-muted text-center">
+                Your cart is currently empty.
+            </div>
+        </div>
+
+        <div th:if="${not #lists.isEmpty(cart.cartItems)}">
+            <div th:each="item : ${cart.cartItems}" class="card mb-3">
+                <div class="card-body">
+                    <div class="d-flex align-items-center gap-3">
+                        <a th:href="@{'/books/view/' + ${item.book.id}}" class="d-flex align-items-center gap-3 text-decoration-none text-dark">
+                            <img th:with="imageName = ${item.book.imageName != null} ? '/images/'+${item.book.imageName} : '/staticImages/default_cover.jpg'" th:src="@{${imageName}}"
+                                 class="img-thumbnail"
+                                 style="width: 70px; height: auto;"
+                                 alt="Book cover">
+                            <div>
+                                <h5 class="mb-1" th:text="${item.book.title}">Book Title</h5>
+                                <p class="mb-1" th:text="'Author: ' + ${item.book.author}"></p>
+                                <p class="mb-1" th:text="'Price: ₪' + ${item.book.price}"></p>
+                            </div>
+                        </a>
+                        <p class="mb-1 ms-3" th:text="'Quantity: ' + ${item.quantity}"></p>
+                    </div>
+
+                    <form th:action="@{/carts/updatequantity}" method="post" class="d-flex align-items-center gap-2">
+                        <input type="hidden" name="itemId" th:value="${item.id}" />
+                        <input type="number" name="quantity" th:value="${item.quantity}" th:attr="min=1, max=${item.book.inventory+item.quantity}" class="form-control form-control-sm w-auto" />
+                        <button type="submit" class="btn btn-outline-primary btn-sm">Update</button>
+                    </form>
+
+                    <form th:action="@{/carts/removeitem}" method="post" class="mt-2">
+                        <input type="hidden" name="itemId" th:value="${item.id}" />
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                    </form>
+                </div>
+            </div>
+
+            <div th:if="${cart != null}">
+                <h4 class="text-secondary" th:text="'Total items: ' + ${cart.totalItemCount}"></h4>
+                <h4 th:text="'Total price: ₪' + ${cart.totalPrice}"></h4>
+            </div>
+
+            <form th:action="@{/carts/order}" method="post">
+                <button class="btn btn-success mt-3">Place Order</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="fragments :: footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

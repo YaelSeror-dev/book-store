@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"  xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="fragments :: head('Login')"></head>
+
+<body>
+<div th:replace="fragments :: menu"></div>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-sm-8 col-md-6 col-lg-4">
+            <h1 class="text-center text-primary mb-3">Login to Your Account</h1>
+
+            <div class="container mt-3" th:if="${message != null and !#strings.isEmpty(message)}">
+                <div class="bg-success bg-opacity-10 border-start border-4 border-success p-3 px-4 rounded d-flex align-items-center gap-2">
+                    <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                    <span class="text-success fw-semibold" th:text="${message}"></span>
+                </div>
+            </div>
+
+            <div class="container mt-3" th:if="${param.error}">
+                <div class="bg-danger bg-opacity-10 border-start border-4 border-danger p-3 px-4 rounded d-flex align-items-center gap-2">
+                    <i class="bi bi-exclamation-triangle-fill text-danger fs-5"></i>
+                    <span class="text-danger fw-semibold">Invalid email or password. Please try again :)</span>
+                </div>
+            </div>
+
+            <form th:action="@{/users/login}" method="post" class="border p-4 rounded shadow-sm bg-light">
+                <div class="mb-3">
+                    <label for="username" class="form-label">Email</label>
+                    <input type="email" id="username" name="username" class="form-control" placeholder="your email address" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" name="password" class="form-control" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">LOGIN</button>
+            </form>
+            <div class="text-center mt-3">
+                <small>Don't have an account?</small>
+                <a th:href="@{/users/register}" class="ms-1">Create one here!</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

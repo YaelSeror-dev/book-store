@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="fragments :: head('Book Details')"></head>
+<body>
+<div th:replace="fragments :: menu"></div>
+
+<div class="container mt-4">
+    <div th:if="${message}" class="row justify-content-center mb-3">
+        <div class="col-12 col-md-10 col-lg-8">
+            <p class="text-center text-danger fw-semibold fs-5" th:text="${message}"></p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center" th:if="${book}">
+        <div class="col-12 col-md-10 col-lg-8">
+
+        <div class="card shadow-sm">
+                <div class="card-img-top text-center">
+                    <img th:if="${book.imageName}"
+                         th:src="@{'/images/' + ${book.imageName}}"
+                         alt="Book Cover"
+                         class="img-fluid"
+                         style="max-height: 300px;">
+
+                    <img th:if="${book.imageName} == null"
+                         th:src="@{/staticImages/default_cover.jpg}"
+                         alt="Default Cover"
+                         class="img-fluid"
+                         style="max-height: 300px;">
+                </div>
+
+                <div class="card-body">
+                    <h3 class="card-title" th:text="${book.title}">Book Title</h3>
+                    <h5 class="card-subtitle mb-2 text-muted" th:text="${book.author}">Author</h5>
+                    <p class="text-primary small" th:if="${book.category != null}" th:text="'Category: ' + ${book.category.categoryName}"></p>
+                    <p class="card-text" th:text="${book.description}">Book description...</p>
+                    <p class="fw-bold" th:text="'₪' + ${book.price}">₪0.00</p>
+
+                    <form th:if="${book.inventory > 0}" th:action="@{/carts/addbook}" method="post">
+                        <input type="hidden" name="bookId" th:value="${book.id}" />
+                        <button type="submit" class="btn btn-primary w-100 mt-3">Add to Cart 🛒</button>
+                    </form>
+
+                    <p th:if="${book.inventory == 0}"
+                       class="text-center text-danger fw-semibold fs-6 mt-4">
+                        This book is currently <span class="fw-bold">out of stock</span>.
+                    </p>
+
+                    <div sec:authorize="isAuthenticated() and hasRole('ROLE_ADMIN')" class="mt-4">
+                        <div class="row g-2">
+                            <div class="col-12 col-sm-6 d-grid">
+                                <a th:href="@{'/books/edit/' + ${book.id}}" class="btn btn-outline-primary w-100">
+                                    <i class="bi bi-pencil-square me-1"></i> Edit Book
+                                </a>
+                            </div>
+                            <div class="col-12 col-sm-6 d-grid">
+                                <div th:replace="fragments :: confirmModal(${book.id}, 'books')"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form th:if="${loggedIn}" th:action="@{${formAction}}"
+                          method="post" th:object="${review}" class="border mt-4 p-3 rounded bg-light shadow-sm">
+
+                        <h5 class="mb-3" th:text="${review.id != null} ? 'Edit Your Review' : 'Leave a Review'"></h5>
+
+                        <input type="hidden" th:field="*{book}" />
+                        <input type="hidden" th:field="*{user}" />
+                        <input type="hidden" th:field="*{id}" />
+
+                        <div class="mb-3">
+                            <label for="rating" class="form-label">Rating</label>
+                            <select class="form-select" id="rating" th:field="*{rating}" >
+                                <option value="">Select rating</option>
+                                <option value="1">★☆☆☆☆ (1)</option>
+                                <option value="2">★★☆☆☆ (2)</option>
+                                <option value="3">★★★☆☆ (3)</option>
+                                <option value="4">★★★★☆ (4)</option>
+                                <option value="5">★★★★★ (5)</option>
+                            </select>
+                            <div class="text-danger small" th:if="${#fields.hasErrors('rating')}" th:errors="*{rating}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="content" class="form-label">Your Review</label>
+                            <textarea th:field="*{content}" class="form-control" id="content" rows="4" placeholder="Write your thoughts about the book..."></textarea>
+                            <div class="text-danger small" th:if="${#fields.hasErrors('content')}" th:errors="*{content}"></div>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100"th:text="${review.id} != null ? 'Update Review' : 'Submit Review'"></button>
+                    </form>
+
+                    <div class="mt-5">
+                        <h4>Reviews</h4>
+
+                        <div th:if="${#lists.isEmpty(reviews)}">
+                            <p class="text-muted">No reviews yet. Be the first to leave one!</p>
+                        </div>
+
+                        <div th:each="review : ${reviews}" class="card mb-3"
+                             th:classappend="${loggedIn and review.user != null and review.user.id == currentUserId} ? ' border-primary bg-light-subtle' : ''">
+
+                            <div class="card-body" th:with="itemId=${review.id}, entity='reviews'">
+                                <h6 class="card-subtitle mb-2">
+                                    <span class="text-muted" th:text="'By ' + ${review.user.firstName} + ' on ' + ${#temporals.format(review.dateTime, 'dd MMM yyyy HH:mm')}">
+
+                                    </span>
+                                    <span th:if="${loggedIn and review.user != null and review.user.id == currentUserId}"
+                                          class="badge bg-warning text-dark ms-2">⭐ You
+                                    </span>
+                                </h6>
+
+                                <div>
+                                    <span th:each="i : ${#numbers.sequence(1, 5)}">
+                                        <i class="bi" th:classappend="${i <= review.rating} ? 'bi-star-fill text-warning' : 'bi-star text-muted'"></i>
+                                    </span>
+                                </div>
+                                <p class="card-text" th:text="${review.content}"></p>
+                                <div th:if="${loggedIn and review.user != null and review.user.id == currentUserId}">
+                                    <div th:replace="fragments :: confirmModal(${review.id}, 'reviews')"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a th:href="@{/books}" class="btn btn-secondary w-100 mt-2">← Back to Catalog</a>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="fragments :: footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

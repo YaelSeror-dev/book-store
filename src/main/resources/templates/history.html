@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="fragments :: head('The Book Nook')"></head>
+<body>
+
+<div th:replace="fragments :: menu"></div>
+
+<div class="container mt-5">
+    <h1 class="text-center text-primary mb-4">Your Orders History 🛒</h1>
+
+    <div class="text-center mt-4 text-muted fw-semibold" th:if="${#lists.isEmpty(cartHistory)}">
+        You have no past orders yet.
+    </div>
+
+    <div class="accordion my-4" id="ordersAccordion">
+        <div class="accordion-item mb-3 shadow-sm" th:each="cart : ${cartHistory}">
+            <h2 class="accordion-header" th:attr="id='heading' + ${cart.id}">
+                <button class="accordion-button collapsed bg-light fw-bold border" type="button" data-bs-toggle="collapse"
+                        th:attr="data-bs-target='#collapse' + ${cart.id}, aria-controls='collapse' + ${cart.id}" aria-expanded="false">
+                <span th:text="'Order #' + ${cart.id}
+                            + ' | ' + ${#temporals.format(cart.dateTime, 'dd/MM/yyyy HH:mm')}
+                            + ' | Items: ' + ${cart.totalItemCount}
+                            + ' | Total: ₪' + ${cart.totalPrice}">
+                </span>
+                </button>
+            </h2>
+
+            <div th:attr="id='collapse' + ${cart.id}" class="accordion-collapse collapse" th:attrappend="aria-labelledby='heading' + ${cart.id}" data-bs-parent="#ordersAccordion">
+                <div class="accordion-body">
+                    <div th:each="item : ${cart.cartItems}" class="mb-3 border-bottom pb-2">
+                        <div class="d-flex align-items-center gap-3">
+                            <a th:href="@{'/books/view/' + ${item.book.id}}" class="d-flex align-items-center gap-3 text-decoration-none text-dark">
+                                <img th:with="imageName = ${item.book.imageName != null} ? '/images/'+${item.book.imageName} : '/staticImages/default_cover.jpg'" th:src="@{${imageName}}"
+                                     class="img-thumbnail" style="width: 70px; height: auto;" alt="Book cover">
+                                <div>
+                                    <h5 class="mb-1" th:text="${item.book.title}">Book Title</h5>
+                                    <p class="mb-1" th:text="'Author: ' + ${item.book.author}"></p>
+                                    <p class="mb-1" th:text="'Price: ₪' + ${item.book.price}"></p>
+                                </div>
+                            </a>
+                            <p class="mb-0 ms-auto fw-semibold" th:text="'Quantity: ' + ${item.quantity}"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="fragments :: footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

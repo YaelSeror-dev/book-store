@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="fragments :: head('Add Category')"></head>
+
+<body>
+<div th:replace="fragments :: menu"></div>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="text-primary mb-0">Add a New Category</h2>
+                <span class="badge bg-danger text-uppercase">Admin</span>
+            </div>
+
+            <div class="bg-light border-start border-4 border-info p-3 px-4 mb-4 d-flex align-items-center gap-2 rounded">
+                <i class="bi bi-info-circle-fill text-info"></i>
+                <span class="small">Click a category to edit it.</span>
+            </div>
+
+            <form th:object="${category}"
+                  th:action="@{${formAction}}"
+                  method="post"
+                  class="border p-4 rounded shadow-sm bg-light">
+
+                <input type="hidden" th:if="${category.id != null}" th:field="*{id}"/>
+
+                <div class="mb-3">
+                    <label for="name" class="form-label">Category Name:</label>
+                    <input type="text" id="name" th:field="*{categoryName}" class="form-control"
+                           placeholder="Enter category name" required>
+                    <div class="text-danger" th:if="${#fields.hasErrors('categoryName')}" th:errors="*{categoryName}"></div>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100" th:text="${category.id != null ? 'Update Category' : 'Add Category'}"></button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-3" th:if="${message != null and !#strings.isEmpty(message)}">
+    <div class="bg-success bg-opacity-10 border-start border-4 border-success p-3 px-4 rounded d-flex align-items-center gap-2">
+        <i class="bi bi-check-circle-fill text-success fs-5"></i>
+        <span class="text-success fw-semibold" th:text="${message}"></span>
+    </div>
+</div>
+
+<div class="container mt-5">
+    <h3 class="text-primary mb-4">All Categories</h3>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        <div class="col" th:each="category : ${categories}">
+            <div class="card h-100 border shadow-sm" th:with="itemId=${category.id}, entity='categories'">
+
+                <a th:href="@{'/categories/view/' + ${category.id}}" class="text-decoration-none text-dark">
+                    <div class="card-body">
+                        <h5 class="card-title" th:text="${category.categoryName}">Category Name</h5>
+
+                        <div th:if="${category.books.size() == 0}" class="text-muted small">🗑️ No books — can delete</div>
+                        <div th:if="${category.books.size() > 0}" class="text-secondary small"
+                             th:text="'Books: ' + ${category.books.size()}"></div>
+                    </div>
+                </a>
+
+                <div th:if="${category.books.size() == 0}" class="card-footer bg-white border-0">
+                    <div th:replace="fragments :: confirmModal(${category.id}, 'categories')"></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

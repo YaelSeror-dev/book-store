@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title}">Default Title</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+</head>
+<body>
+<div th:fragment="menu">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success shadow-sm">
+
+    <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center" th:href="@{/}">
+            <img th:src="@{/staticImages/logo.png}" alt="Logo" width="30" height="30" class="d-inline-block align-text-top me-2">
+            The Book Nook
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
+                    aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item d-flex align-items-center text-white px-2" sec:authorize="isAuthenticated()">
+                        <i class="bi bi-person me-1"></i>
+                        <span th:if="${currentUser} != NULL" th:text="'Hello, ' + ${currentUser.firstName} + '!'">Hello, User!</span>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/}">Home</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="!isAuthenticated()">
+                        <a class="nav-link" th:href="@{/users/login}">Login</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="!isAuthenticated()">
+                        <a class="nav-link" th:href="@{/users/register}">Register</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/books}">Catalog</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()&&hasRole('ROLE_ADMIN')">
+                        <a class="nav-link" th:href="@{/books/add}">Add Book</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()&&hasRole('ROLE_ADMIN')">
+                        <a class="nav-link" th:href="@{/categories}">Manage Categories</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <form th:action="@{/logout}" method="post">
+                            <button type="submit" class="nav-link">Logout</button>
+                        </form>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <a class="nav-link" th:href="@{/carts/history}">Orders</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <a class="nav-link d-flex align-items-center gap-1 text-white" th:href="@{/carts}">
+                            <div class="position-relative">
+                                <i class="bi bi-cart" style="font-size: 1.3rem;"></i>
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger text-white fw-bold"
+                                      style="font-size: 0.6rem;"
+                                      th:if="${cartItemCount > 0}"
+                                      th:text="${cartItemCount}">
+
+                                </span>
+                            </div>
+                            <span class="d-none d-sm-inline">Cart</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</div>
+
+<div th:fragment="footer">
+    <div class="container-fluid bg-light py-3 mt-5 border-top">
+        <h5 class="mb-3 ps-3">Recently Viewed</h5>
+        <div class="overflow-auto">
+            <div class="d-flex flex-nowrap gap-3 px-3">
+                <div class="card" style="min-width: 180px;" th:each="book : ${viewList}">
+                    <a th:href="@{'/books/view/' + ${book.id}}" class="text-decoration-none text-dark">
+                        <img th:if="${book.imageName}" th:src="@{'/images/' + ${book.imageName}}" class="card-img-top" style="height: 200px; object-fit: contain;" alt="Book cover" />
+                        <img th:if="${book.imageName == null}" th:src="@{/staticImages/default_cover.jpg}" class="card-img-top" style="height: 200px; object-fit: contain;" alt="Default book cover" />
+                        <div class="card-body p-2"><h6 class="card-title mb-1" th:text="${book.title}">Title</h6>
+                            <small class="text-muted" th:text="${book.author}">Author</small>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:fragment="confirmModal(itemId, entity)">
+    <button type="button" class="btn btn-outline-danger btn-sm"
+            th:attr="data-bs-target='#confirmDeleteModal__' + ${itemId}"
+            data-bs-toggle="modal">
+        <i class="bi bi-trash"></i> Delete
+    </button>
+
+    <div class="modal fade" th:id="'confirmDeleteModal__' + ${itemId}" tabindex="-1" aria-labelledby="confirmDeleteLabel__${itemId}" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form method="post" th:action="@{'/' + ${entity} + '/delete/' + ${itemId}}">
+                    <div class="modal-header">
+                        <h5 class="modal-title" th:id="'confirmDeleteLabel__' + ${itemId}">
+                            Confirm Deletion
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        Are you sure you want to delete this item? This action cannot be undone.
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-outline-danger">Delete</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
